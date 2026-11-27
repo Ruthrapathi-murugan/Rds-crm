@@ -43,6 +43,9 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  experimental: {
+    agentUpgrade: "security",
+  },
   // PDF fonts and the logo are read from disk at runtime; ship them with the API functions.
   outputFileTracingIncludes: {
     "/api/**": [
