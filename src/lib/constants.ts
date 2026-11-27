@@ -19,12 +19,14 @@ export function optionsOf<T extends string>(values: readonly T[], map: Record<T,
 }
 
 // ── Users ────────────────────────────────────────────────────────────────
-export const ROLES = ["super_admin", "admin", "manager", "staff"] as const;
+export const ROLES = ["super_admin", "admin", "manager", "accountant", "hr_manager", "staff"] as const;
 export type Role = (typeof ROLES)[number];
 export const ROLE_LABELS = labels(ROLES, {
   super_admin: "Super Admin",
   admin: "Admin",
   manager: "Manager",
+  accountant: "Accountant",
+  hr_manager: "HR Manager",
   staff: "Staff",
 });
 
@@ -264,6 +266,19 @@ export const ENTITY_TYPES = [
   "payment",
   "settings",
   "auth",
+  "employee",
+  "attendance",
+  "leave",
+  "payroll",
+  "salary_advance",
+  "income",
+  "expense",
+  "funding",
+  "loan",
+  "financial_account",
+  "bank_transaction",
+  "journal",
+  "accounts_settings",
 ] as const;
 export type EntityType = (typeof ENTITY_TYPES)[number];
 
@@ -318,3 +333,305 @@ export function stateCodeOf(stateName: string | null | undefined): string | unde
 export const GSTIN_PATTERN = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 /** Mobile or landline: optional +, then 7–15 digits with optional spaces or dashes. */
 export const PHONE_PATTERN = /^\+?\d(?:[\s-]?\d){6,14}$/;
+
+// ═════════════════════════════════════════════════════════════════════════
+// Accounts & HR Management
+// ═════════════════════════════════════════════════════════════════════════
+
+// ── Employees ────────────────────────────────────────────────────────────
+export const EMPLOYMENT_STATUSES = ["active", "probation", "on_notice", "resigned", "terminated"] as const;
+export type EmploymentStatus = (typeof EMPLOYMENT_STATUSES)[number];
+export const EMPLOYMENT_STATUS_LABELS = labels(EMPLOYMENT_STATUSES, {
+  active: "Active",
+  probation: "On Probation",
+  on_notice: "On Notice",
+  resigned: "Resigned",
+  terminated: "Terminated",
+});
+/** Employees in these statuses are on the payroll and can mark attendance. */
+export const WORKING_EMPLOYMENT_STATUSES = ["active", "probation", "on_notice"] as const satisfies readonly EmploymentStatus[];
+
+export const EMPLOYMENT_TYPES = ["full_time", "part_time", "contract", "intern"] as const;
+export type EmploymentType = (typeof EMPLOYMENT_TYPES)[number];
+export const EMPLOYMENT_TYPE_LABELS = labels(EMPLOYMENT_TYPES, {
+  full_time: "Full-time",
+  part_time: "Part-time",
+  contract: "Contract",
+  intern: "Intern",
+});
+
+export const EMPLOYEE_DOCUMENT_TYPES = [
+  "id_proof",
+  "address_proof",
+  "pan_card",
+  "education",
+  "offer_letter",
+  "experience_letter",
+  "bank_proof",
+  "other",
+] as const;
+export type EmployeeDocumentType = (typeof EMPLOYEE_DOCUMENT_TYPES)[number];
+export const EMPLOYEE_DOCUMENT_TYPE_LABELS = labels(EMPLOYEE_DOCUMENT_TYPES, {
+  id_proof: "ID proof (Aadhaar / Voter ID)",
+  address_proof: "Address proof",
+  pan_card: "PAN card",
+  education: "Education certificate",
+  offer_letter: "Offer / appointment letter",
+  experience_letter: "Experience / relieving letter",
+  bank_proof: "Bank proof (passbook / cheque)",
+  other: "Other",
+});
+
+// ── Attendance ───────────────────────────────────────────────────────────
+export const ATTENDANCE_STATUSES = ["present", "absent", "half_day", "leave", "holiday", "weekly_off"] as const;
+export type AttendanceStatus = (typeof ATTENDANCE_STATUSES)[number];
+export const ATTENDANCE_STATUS_LABELS = labels(ATTENDANCE_STATUSES, {
+  present: "Present",
+  absent: "Absent",
+  half_day: "Half Day",
+  leave: "On Leave",
+  holiday: "Holiday",
+  weekly_off: "Weekly Off",
+});
+
+/** Who created an attendance record: the employee's own check-in, an admin entry, or an approved leave. */
+export const ATTENDANCE_SOURCES = ["self", "admin", "leave"] as const;
+export type AttendanceSource = (typeof ATTENDANCE_SOURCES)[number];
+
+/** Index = JavaScript day of week (0 = Sunday). */
+export const WEEKDAY_LABELS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
+
+// ── Leave ────────────────────────────────────────────────────────────────
+export const LEAVE_TYPES = ["casual", "sick", "paid", "unpaid"] as const;
+export type LeaveType = (typeof LEAVE_TYPES)[number];
+export const LEAVE_TYPE_LABELS = labels(LEAVE_TYPES, {
+  casual: "Casual Leave",
+  sick: "Sick Leave",
+  paid: "Paid Leave",
+  unpaid: "Unpaid Leave",
+});
+/** Leave types with an annual quota. Unpaid leave has none and is deducted from salary. */
+export const QUOTA_LEAVE_TYPES = ["casual", "sick", "paid"] as const satisfies readonly LeaveType[];
+export type QuotaLeaveType = (typeof QUOTA_LEAVE_TYPES)[number];
+
+export const LEAVE_STATUSES = ["pending", "approved", "rejected", "cancelled"] as const;
+export type LeaveStatus = (typeof LEAVE_STATUSES)[number];
+export const LEAVE_STATUS_LABELS = labels(LEAVE_STATUSES, {
+  pending: "Pending",
+  approved: "Approved",
+  rejected: "Rejected",
+  cancelled: "Cancelled",
+});
+
+// ── Payroll ──────────────────────────────────────────────────────────────
+export const PAYSLIP_STATUSES = ["draft", "approved", "cancelled"] as const;
+export type PayslipStatus = (typeof PAYSLIP_STATUSES)[number];
+export const PAYSLIP_STATUS_LABELS = labels(PAYSLIP_STATUSES, {
+  draft: "Draft",
+  approved: "Approved",
+  cancelled: "Cancelled",
+});
+
+export const SALARY_PAYMENT_STATUSES = ["pending", "partially_paid", "paid"] as const;
+export type SalaryPaymentStatus = (typeof SALARY_PAYMENT_STATUSES)[number];
+export const SALARY_PAYMENT_STATUS_LABELS = labels(SALARY_PAYMENT_STATUSES, {
+  pending: "Pending",
+  partially_paid: "Partially Paid",
+  paid: "Paid",
+});
+
+// ── Salary advances ──────────────────────────────────────────────────────
+export const ADVANCE_STATUSES = ["requested", "approved", "rejected", "disbursed", "settled", "cancelled"] as const;
+export type AdvanceStatus = (typeof ADVANCE_STATUSES)[number];
+export const ADVANCE_STATUS_LABELS = labels(ADVANCE_STATUSES, {
+  requested: "Requested",
+  approved: "Approved — not paid",
+  rejected: "Rejected",
+  disbursed: "Paid — recovering",
+  settled: "Settled",
+  cancelled: "Cancelled",
+});
+
+// ── Income ───────────────────────────────────────────────────────────────
+export const INCOME_CATEGORIES = [
+  "website_development",
+  "digital_marketing",
+  "seo_services",
+  "social_media_management",
+  "hotel_revenue_management",
+  "ota_setup",
+  "consulting",
+  "other_income",
+] as const;
+export type IncomeCategory = (typeof INCOME_CATEGORIES)[number];
+export const INCOME_CATEGORY_LABELS = labels(INCOME_CATEGORIES, {
+  website_development: "Website Development",
+  digital_marketing: "Digital Marketing",
+  seo_services: "SEO Services",
+  social_media_management: "Social Media Management",
+  hotel_revenue_management: "Hotel Revenue Management",
+  ota_setup: "OTA Setup",
+  consulting: "Consulting",
+  other_income: "Other Income",
+});
+
+export const INCOME_STATUSES = ["received", "pending", "cancelled"] as const;
+export type IncomeStatus = (typeof INCOME_STATUSES)[number];
+export const INCOME_STATUS_LABELS = labels(INCOME_STATUSES, {
+  received: "Received",
+  pending: "Pending",
+  cancelled: "Cancelled",
+});
+
+// ── Expenses ─────────────────────────────────────────────────────────────
+export const EXPENSE_CATEGORIES = [
+  "staff_salary",
+  "office_rent",
+  "electricity",
+  "internet",
+  "software_subscriptions",
+  "marketing_advertising",
+  "travel",
+  "food_refreshments",
+  "hardware_equipment",
+  "maintenance",
+  "other_expenses",
+] as const;
+export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
+export const EXPENSE_CATEGORY_LABELS = labels(EXPENSE_CATEGORIES, {
+  staff_salary: "Staff Salary",
+  office_rent: "Office Rent",
+  electricity: "Electricity",
+  internet: "Internet",
+  software_subscriptions: "Software Subscriptions",
+  marketing_advertising: "Marketing & Advertising",
+  travel: "Travel",
+  food_refreshments: "Food & Refreshments",
+  hardware_equipment: "Hardware & Equipment",
+  maintenance: "Maintenance",
+  other_expenses: "Other Expenses",
+});
+
+export const EXPENSE_STATUSES = ["pending_approval", "approved", "rejected", "paid", "cancelled"] as const;
+export type ExpenseStatus = (typeof EXPENSE_STATUSES)[number];
+export const EXPENSE_STATUS_LABELS = labels(EXPENSE_STATUSES, {
+  pending_approval: "Pending Approval",
+  approved: "Approved — unpaid",
+  rejected: "Rejected",
+  paid: "Paid",
+  cancelled: "Cancelled",
+});
+
+// ── Funding & loans ──────────────────────────────────────────────────────
+export const FUNDING_TYPES = [
+  "owner_investment",
+  "personal_capital",
+  "business_funding",
+  "external_investment",
+  "business_loan",
+  "other_funding",
+] as const;
+export type FundingType = (typeof FUNDING_TYPES)[number];
+export const FUNDING_TYPE_LABELS = labels(FUNDING_TYPES, {
+  owner_investment: "Owner Investment",
+  personal_capital: "Personal Capital",
+  business_funding: "Business Funding",
+  external_investment: "External Investment",
+  business_loan: "Business Loan",
+  other_funding: "Other Funding",
+});
+/** Funding types that may be marked repayable (a liability) instead of capital. */
+export const REPAYABLE_FUNDING_TYPES = ["business_funding", "other_funding"] as const satisfies readonly FundingType[];
+
+export const FUNDING_STATUSES = ["active", "repaid", "cancelled"] as const;
+export type FundingStatus = (typeof FUNDING_STATUSES)[number];
+export const FUNDING_STATUS_LABELS = labels(FUNDING_STATUSES, {
+  active: "Active",
+  repaid: "Fully Repaid",
+  cancelled: "Cancelled",
+});
+
+export const LOAN_STATUSES = ["active", "closed", "cancelled"] as const;
+export type LoanStatus = (typeof LOAN_STATUSES)[number];
+export const LOAN_STATUS_LABELS = labels(LOAN_STATUSES, {
+  active: "Active",
+  closed: "Closed",
+  cancelled: "Cancelled",
+});
+
+export const INTEREST_METHODS = ["reducing_balance", "flat"] as const;
+export type InterestMethod = (typeof INTEREST_METHODS)[number];
+export const INTEREST_METHOD_LABELS = labels(INTEREST_METHODS, {
+  reducing_balance: "Reducing balance (EMI)",
+  flat: "Flat rate",
+});
+
+// ── Bank, cash & ledger ──────────────────────────────────────────────────
+export const FINANCIAL_ACCOUNT_TYPES = ["bank", "cash"] as const;
+export type FinancialAccountType = (typeof FINANCIAL_ACCOUNT_TYPES)[number];
+export const FINANCIAL_ACCOUNT_TYPE_LABELS = labels(FINANCIAL_ACCOUNT_TYPES, {
+  bank: "Bank account",
+  cash: "Cash in hand",
+});
+
+export const BANK_TRANSACTION_TYPES = ["deposit", "withdrawal", "transfer"] as const;
+export type BankTransactionType = (typeof BANK_TRANSACTION_TYPES)[number];
+export const BANK_TRANSACTION_TYPE_LABELS = labels(BANK_TRANSACTION_TYPES, {
+  deposit: "Deposit",
+  withdrawal: "Withdrawal",
+  transfer: "Transfer",
+});
+
+export const LEDGER_ACCOUNT_TYPES = ["asset", "liability", "equity", "income", "expense"] as const;
+export type LedgerAccountType = (typeof LEDGER_ACCOUNT_TYPES)[number];
+export const LEDGER_ACCOUNT_TYPE_LABELS = labels(LEDGER_ACCOUNT_TYPES, {
+  asset: "Asset",
+  liability: "Liability",
+  equity: "Equity",
+  income: "Income",
+  expense: "Expense",
+});
+/** Account types whose normal balance is a debit. */
+export const DEBIT_NORMAL_TYPES = ["asset", "expense"] as const satisfies readonly LedgerAccountType[];
+
+/** What created a journal entry. Every automatic posting names its source record. */
+export const JOURNAL_SOURCE_TYPES = [
+  "manual",
+  "opening_balance",
+  "invoice",
+  "customer_payment",
+  "income",
+  "expense",
+  "funding",
+  "loan",
+  "loan_repayment",
+  "payslip",
+  "salary_advance",
+  "bank_transaction",
+] as const;
+export type JournalSourceType = (typeof JOURNAL_SOURCE_TYPES)[number];
+export const JOURNAL_SOURCE_LABELS = labels(JOURNAL_SOURCE_TYPES, {
+  manual: "Manual journal",
+  opening_balance: "Opening balance",
+  invoice: "Invoice",
+  customer_payment: "Customer payment",
+  income: "Income",
+  expense: "Expense",
+  funding: "Funding",
+  loan: "Loan",
+  loan_repayment: "Loan repayment",
+  payslip: "Payroll",
+  salary_advance: "Salary advance",
+  bank_transaction: "Bank / cash transaction",
+});
+
+/** Categories for uploaded files. Each decides who may upload and read the file (see file.service). */
+export const FILE_CATEGORIES = [
+  "employee_photo",
+  "employee_document",
+  "income_receipt",
+  "expense_bill",
+  "funding_document",
+  "loan_document",
+] as const;
+export type FileCategory = (typeof FILE_CATEGORIES)[number];

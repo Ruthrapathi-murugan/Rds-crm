@@ -104,6 +104,18 @@ export const AUDIT_EVENT_GROUPS = [
   { value: "project", label: "Projects" },
   { value: "task", label: "Tasks" },
   { value: "service", label: "Services" },
+  { value: "employee", label: "Employees" },
+  { value: "attendance", label: "Attendance" },
+  { value: "leave", label: "Leave" },
+  { value: "payroll", label: "Payroll & payslips" },
+  { value: "advance", label: "Salary advances" },
+  { value: "income", label: "Income" },
+  { value: "expense", label: "Expenses" },
+  { value: "funding", label: "Funding" },
+  { value: "loan", label: "Loans" },
+  { value: "banking", label: "Bank & cash" },
+  { value: "journal", label: "Journals & ledger" },
+  { value: "accounts_settings", label: "Accounts & HR settings" },
 ] as const;
 
 export type AuditEventGroup = (typeof AUDIT_EVENT_GROUPS)[number]["value"];

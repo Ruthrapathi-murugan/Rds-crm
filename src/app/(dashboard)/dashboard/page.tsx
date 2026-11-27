@@ -92,8 +92,10 @@ async function DashboardBody() {
   return (
     <>
       <section aria-label="Key figures" className="stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
-        <StatCard label="Total leads" value={kpis.totalLeads} icon={Users} href="/leads" hint="Active, not archived" />
-        <StatCard label="New leads this month" value={kpis.newLeadsThisMonth} icon={UserPlus} accent="info" href="/leads?sort=createdAt&dir=desc" />
+        {access.leads && <StatCard label="Total leads" value={kpis.totalLeads} icon={Users} href="/leads" hint="Active, not archived" />}
+        {access.leads && (
+          <StatCard label="New leads this month" value={kpis.newLeadsThisMonth} icon={UserPlus} accent="info" href="/leads?sort=createdAt&dir=desc" />
+        )}
         {access.customers && <StatCard label="Customers" value={kpis.totalCustomers} icon={BriefcaseBusiness} accent="success" href="/customers" />}
         {access.projects && <StatCard label="Active projects" value={kpis.activeProjects} icon={FolderKanban} accent="warning" href="/projects" />}
         {access.projects && <StatCard label="Completed projects" value={kpis.completedProjects} icon={CheckCircle2} accent="success" href="/projects?status=completed" />}
@@ -141,7 +143,7 @@ async function DashboardBody() {
             </CardContent>
           </Card>
         ) : null}
-        <Card className={cn(!access.payments && "xl:col-span-3")}>
+        <Card className={cn(!access.payments && "xl:col-span-3", !access.leads && "hidden")}>
           <CardHeader>
             <CardTitle>Lead conversion</CardTitle>
             <CardDescription>
@@ -243,7 +245,7 @@ async function DashboardBody() {
           </Card>
         )}
 
-        <Card>
+        <Card className={cn(!access.leads && "hidden")}>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <UserPlus className="size-4" aria-hidden="true" /> Recent enquiries

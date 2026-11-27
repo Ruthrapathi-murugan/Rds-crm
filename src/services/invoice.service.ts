@@ -20,6 +20,7 @@ import { InvoiceModel, type InvoiceDoc } from "@/models/invoice";
 import { PaymentModel } from "@/models/payment";
 import { ProjectModel } from "@/models/project";
 import type { ListParams, Paginated, SessionUser } from "@/types";
+import { postInvoiceIssued, reverseInvoiceIssued } from "./accounts/crm-postings";
 import { logActivity } from "./activity.service";
 import {
   assertTaxTreatment,
@@ -401,6 +402,8 @@ export async function issueInvoice(user: SessionUser, id: string) {
     invoice.amountPaidPaise = 0;
     invoice.balancePaise = invoice.totals?.totalPaise ?? 0;
     await invoice.save({ session });
+    // Accounts: Dr Accounts Receivable, Cr Revenue and GST output — in the same transaction.
+    await postInvoiceIssued(session, invoice, user);
     await logActivity(
       {
         actor: user,
@@ -433,6 +436,7 @@ export async function cancelInvoice(user: SessionUser, id: string, reason: strin
     invoice.cancelledAt = new Date();
     invoice.cancelReason = reason;
     await invoice.save({ session });
+    await reverseInvoiceIssued(session, invoice, invoice.cancelledAt ?? new Date(), user);
     await logActivity(
       {
         actor: user,

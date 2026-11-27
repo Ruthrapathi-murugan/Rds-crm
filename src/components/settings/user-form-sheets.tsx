@@ -23,7 +23,9 @@ const ROLE_HELP: Record<Role, string> = {
   super_admin: "Full access, including other admins.",
   admin: "Full access; manages managers and staff.",
   manager: "All records, finance and reports. No settings or users.",
-  staff: "Own leads, customers, projects and tasks only.",
+  accountant: "Invoices, payments, income, expenses, banking, ledgers and financial reports. Pays salaries.",
+  hr_manager: "Employees, attendance, leave and payroll preparation. No company financials.",
+  staff: "Own leads, customers, projects and tasks; own attendance, leave and payslips.",
 };
 
 function roleOptions(roles: readonly Role[]) {

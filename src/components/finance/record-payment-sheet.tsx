@@ -9,6 +9,7 @@ import { ComboboxField } from "@/components/forms/combobox-field";
 import { DateField, MoneyField, SelectField, TextareaField, TextField } from "@/components/forms/fields";
 import { FormSheet } from "@/components/forms/form-sheet";
 import { FieldGroup } from "@/components/ui/field";
+import { useOptions } from "@/hooks/use-options";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api, handleFormError } from "@/lib/client/api";
 import { optionsOf, PAYMENT_METHOD_LABELS, PAYMENT_METHODS } from "@/lib/constants";
@@ -43,6 +44,7 @@ export function RecordPaymentSheet({
     paidAt: toDateInputValue(new Date()),
     amount: invoice ? paiseToInput(invoice.balancePaise) : "",
     method: "upi",
+    account: "",
     transactionReference: "",
     notes: "",
     idempotencyKey: crypto.randomUUID(),
@@ -50,6 +52,8 @@ export function RecordPaymentSheet({
 
   const form = useForm<PaymentFormInput>({ resolver: zodResolver(paymentFormSchema, undefined, { raw: true }), defaultValues: blank() });
   const customer = useWatch({ control: form.control, name: "customer" });
+  // Bank/cash accounts (optional): empty uses the default bank account, or the cash account for cash.
+  const { options: moneyAccounts } = useOptions(open ? "/api/accounts/money-accounts/options" : null);
 
   // Reset local state when the sheet opens (adjusting state during render).
   const [wasOpen, setWasOpen] = useState(open);
@@ -150,6 +154,17 @@ export function RecordPaymentSheet({
           <DateField control={form.control} name="paidAt" label="Payment date" required max={toDateInputValue(new Date())} />
           <SelectField control={form.control} name="method" label="Method" options={optionsOf(PAYMENT_METHODS, PAYMENT_METHOD_LABELS)} required />
           <TextField control={form.control} name="transactionReference" label="Transaction reference" placeholder="UTR / UPI ref / cheque no." />
+          {moneyAccounts.length > 0 && (
+            <ComboboxField
+              control={form.control}
+              name="account"
+              label="Received into"
+              options={moneyAccounts}
+              placeholder="Default account"
+              description="Leave empty to use the default bank account (or cash account for cash)."
+              className="sm:col-span-2"
+            />
+          )}
         </div>
         <TextareaField control={form.control} name="notes" label="Notes" rows={2} maxLength={1000} />
         <p className="text-muted-foreground text-xs">

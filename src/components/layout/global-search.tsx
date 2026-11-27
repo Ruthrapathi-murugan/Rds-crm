@@ -13,7 +13,7 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
-import { NAV_GROUPS } from "@/config/nav";
+import { canSeeNavItem, NAV_GROUPS } from "@/config/nav";
 import { api } from "@/lib/client/api";
 import type { Permission } from "@/lib/permissions";
 
@@ -59,7 +59,7 @@ export function GlobalSearch({ permissions }: { permissions: Permission[] }) {
 
   const pages = useMemo(
     () =>
-      NAV_GROUPS.flatMap((g) => g.items).filter((item) => !item.permission || permissions.includes(item.permission)),
+      NAV_GROUPS.flatMap((g) => g.items).filter((item) => canSeeNavItem(item, permissions)),
     [permissions],
   );
   const q = query.trim().toLowerCase();

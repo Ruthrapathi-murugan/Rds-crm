@@ -12,6 +12,8 @@ const paymentSchema = new Schema(
     paidAt: { type: Date, required: true },
     amountPaise: { ...paiseField({ required: true }), min: 1 },
     method: { type: String, enum: PAYMENT_METHODS, required: true },
+    /** Bank/cash account that received the money (ledger posting). Older payments may not have one. */
+    account: objectIdRef("FinancialAccount"),
     transactionReference: trimmedString(120),
     notes: trimmedString(1000),
     status: { type: String, enum: PAYMENT_STATUSES, required: true, default: "recorded" },

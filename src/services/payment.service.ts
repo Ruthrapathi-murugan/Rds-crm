@@ -17,6 +17,8 @@ import { InvoiceModel } from "@/models/invoice";
 import { PaymentModel, type PaymentDoc } from "@/models/payment";
 import { ProjectModel } from "@/models/project";
 import type { ListParams, Paginated, SessionUser } from "@/types";
+import { postCustomerPayment, reverseCustomerPayment } from "./accounts/crm-postings";
+import { resolveMoneyAccount } from "./accounts/money-accounts";
 import { logActivity } from "./activity.service";
 import { recalculateInvoice } from "./invoice.service";
 import { isoOrNull, userNames } from "./lookup.service";
@@ -197,6 +199,7 @@ export async function recordPayment(user: SessionUser, data: PaymentFormData) {
       let projectId: Types.ObjectId | undefined;
       let invoiceId: Types.ObjectId | undefined;
       let invoiceLabel = "";
+      let payerLabel = "";
 
       if (data.invoice) {
         const invoice = await InvoiceModel.findById(toObjectId(data.invoice, "Invoice")).session(session);
@@ -215,6 +218,7 @@ export async function recordPayment(user: SessionUser, data: PaymentFormData) {
         projectId = (invoice.project as Types.ObjectId | undefined) ?? undefined;
         invoiceId = invoice._id;
         invoiceLabel = ` against ${invoice.invoiceNumber}`;
+        payerLabel = invoice.billTo?.businessName || invoice.billTo?.name || "";
       } else {
         if (!data.customer) {
           throw new BadRequestError("Choose a customer or an invoice.", { customer: ["Choose a customer"] });
@@ -222,6 +226,7 @@ export async function recordPayment(user: SessionUser, data: PaymentFormData) {
         const customer = await CustomerModel.findById(toObjectId(data.customer, "Customer")).session(session).lean();
         if (!customer) throw new NotFoundError("Customer");
         customerId = customer._id;
+        payerLabel = customer.businessName || customer.name;
         if (data.project) {
           const project = await ProjectModel.findById(toObjectId(data.project, "Project")).session(session).lean();
           if (!project) throw new NotFoundError("Project");
@@ -232,6 +237,8 @@ export async function recordPayment(user: SessionUser, data: PaymentFormData) {
         }
       }
 
+      // The bank/cash account that received the money (default bank, or cash for cash payments).
+      const money = await resolveMoneyAccount(session, data.account, data.method);
       const [created] = await PaymentModel.create(
         [
           {
@@ -242,6 +249,7 @@ export async function recordPayment(user: SessionUser, data: PaymentFormData) {
             paidAt: data.paidAt,
             amountPaise: data.amount,
             method: data.method,
+            account: money.financialAccountId,
             transactionReference: data.transactionReference || undefined,
             notes: data.notes,
             status: "recorded",
@@ -252,6 +260,8 @@ export async function recordPayment(user: SessionUser, data: PaymentFormData) {
         { session },
       );
       if (invoiceId) await recalculateInvoice(invoiceId, session);
+      // Accounts: Dr Bank/Cash, Cr Accounts Receivable.
+      await postCustomerPayment(session, created, payerLabel || created.paymentNumber, user);
 
       await logActivity(
         {
@@ -315,6 +325,7 @@ export async function voidPayment(user: SessionUser, id: string, reason: string)
     payment.voidReason = reason;
     await payment.save({ session });
     if (payment.invoice) await recalculateInvoice(payment.invoice, session);
+    await reverseCustomerPayment(session, payment, payment.voidedAt ?? new Date(), user);
     await logActivity(
       {
         actor: user,

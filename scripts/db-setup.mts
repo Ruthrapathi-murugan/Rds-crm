@@ -25,6 +25,11 @@ const settings = await models.CompanySettingsModel.updateOne(
 );
 console.log(settings.upsertedCount ? "✓ Created default company settings" : "• Company settings already exist");
 
+const { ensureChartOfAccounts } = await import("../src/services/accounts/ledger.service.ts");
+const chart = await ensureChartOfAccounts();
+console.log(chart.created ? `✓ Chart of accounts: ${chart.created} system accounts created` : "• Chart of accounts already present");
+await models.AccountsSettingsModel.updateOne({ key: "default" }, { $setOnInsert: { key: "default" } }, { upsert: true });
+
 let created = 0;
 for (const [index, service] of SERVICE_CATALOGUE.entries()) {
   const result = await models.ServiceModel.updateOne(

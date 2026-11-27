@@ -21,7 +21,14 @@ import { listUsers } from "@/services/user.service";
 
 export const metadata: Metadata = { title: "Users" };
 
-const ROLE_TONES: Record<Role, Tone> = { super_admin: "violet", admin: "primary", manager: "info", staff: "neutral" };
+const ROLE_TONES: Record<Role, Tone> = {
+  super_admin: "violet",
+  admin: "primary",
+  manager: "info",
+  accountant: "success",
+  hr_manager: "warning",
+  staff: "neutral",
+};
 
 function initialsOf(name: string) {
   return name

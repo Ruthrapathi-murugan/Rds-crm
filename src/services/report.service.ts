@@ -360,6 +360,8 @@ export async function dashboardData(user: SessionUser, now = new Date()) {
   const canQuotations = hasPermission(user, "quotations:read");
   const canCustomers = hasPermission(user, "customers:read");
   const canProjects = hasPermission(user, "projects:read");
+  // Roles without lead access (accountant, HR manager) get no lead figures at all.
+  const canLeads = hasPermission(user, "leads:read");
   const userId = new Types.ObjectId(user.id);
 
   const [
@@ -378,22 +380,24 @@ export async function dashboardData(user: SessionUser, now = new Date()) {
     overdueInvoices,
     projectActivity,
   ] = await Promise.all([
-    LeadModel.countDocuments(andFilters({ archivedAt: null }, scope)),
-    LeadModel.countDocuments(andFilters({ archivedAt: null, createdAt: { $gte: monthStart } }, scope)),
+    canLeads ? LeadModel.countDocuments(andFilters({ archivedAt: null }, scope)) : Promise.resolve(0),
+    canLeads ? LeadModel.countDocuments(andFilters({ archivedAt: null, createdAt: { $gte: monthStart } }, scope)) : Promise.resolve(0),
     canCustomers ? CustomerModel.countDocuments({ archivedAt: null }) : Promise.resolve(0),
     canProjects ? ProjectModel.countDocuments(andFilters({ archivedAt: null, status: { $in: ACTIVE_PROJECT_STATUSES } }, scope)) : Promise.resolve(0),
     canProjects ? ProjectModel.countDocuments(andFilters({ archivedAt: null, status: "completed" }, scope)) : Promise.resolve(0),
     canQuotations ? QuotationModel.countDocuments({ status: { $in: ["draft", "sent"] }, validUntil: { $gte: today } }) : Promise.resolve(0),
     canFinance || canPayments ? financialTotals() : Promise.resolve(null),
-    leadStatusFunnel(user),
+    canLeads
+      ? leadStatusFunnel(user)
+      : Promise.resolve({ statuses: LEAD_STATUSES.map((status) => ({ status, count: 0 })), total: 0, won: 0, lost: 0, conversionRate: 0, closedRate: 0 }),
     canPayments ? monthlyRevenue(lastTwelveMonths(now)) : Promise.resolve([]),
-    LeadModel.find(andFilters({ archivedAt: null }, scope)).sort({ createdAt: -1 }).limit(6).select("leadNumber contactName businessName source status createdAt estimatedValuePaise").lean(),
+    LeadModel.find(andFilters({ archivedAt: null }, scope, canLeads ? {} : { _id: null })).sort({ createdAt: -1 }).limit(6).select("leadNumber contactName businessName source status createdAt estimatedValuePaise").lean(),
     TaskModel.find({ assignedTo: userId, status: { $in: OPEN_TASK_STATUSES }, dueAt: { $lte: weekAhead } })
       .sort({ dueAt: 1 })
       .limit(8)
       .select("title dueAt priority status lead customer project")
       .lean(),
-    LeadModel.find(andFilters({ archivedAt: null, status: { $nin: ["won", "lost"] }, nextFollowUpAt: { $ne: null, $lte: weekAhead } }, scope))
+    LeadModel.find(andFilters({ archivedAt: null, status: { $nin: ["won", "lost"] }, nextFollowUpAt: { $ne: null, $lte: weekAhead } }, scope, canLeads ? {} : { _id: null }))
       .sort({ nextFollowUpAt: 1 })
       .limit(6)
       .select("contactName businessName nextFollowUpAt status")
@@ -427,7 +431,7 @@ export async function dashboardData(user: SessionUser, now = new Date()) {
       overduePaise: finance?.overduePaise ?? 0,
       overdueCount: finance?.overdueCount ?? 0,
     },
-    access: { finance: canFinance, payments: canPayments, quotations: canQuotations, customers: canCustomers, projects: canProjects },
+    access: { finance: canFinance, payments: canPayments, quotations: canQuotations, customers: canCustomers, projects: canProjects, leads: canLeads },
     funnel,
     revenue,
     recentLeads: recentLeads.map((l) => ({

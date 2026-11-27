@@ -16,6 +16,15 @@ export const SEQUENCE_PREFIXES = {
   customer: "CU",
   project: "PRJ",
   payment: "PAY",
+  employee: "EMP",
+  income: "INC",
+  expense: "EXP",
+  funding: "FND",
+  loan: "LN",
+  journal: "JV",
+  advance: "ADV",
+  bankTransaction: "TXN",
+  payslip: "PS",
 } as const;
 
 export type SimpleSequence = keyof typeof SEQUENCE_PREFIXES;

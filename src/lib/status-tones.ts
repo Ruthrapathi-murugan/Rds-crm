@@ -1,4 +1,14 @@
 import type {
+  AdvanceStatus,
+  AttendanceStatus,
+  EmploymentStatus,
+  ExpenseStatus,
+  FundingStatus,
+  IncomeStatus,
+  LeaveStatus,
+  LoanStatus,
+  PayslipStatus,
+  SalaryPaymentStatus,
   CustomerStatus,
   InvoiceStatus,
   LeadStatus,
@@ -69,3 +79,60 @@ export const INVOICE_STATUS_TONES: Record<InvoiceStatus, Tone> = {
 };
 
 export const PAYMENT_STATUS_TONES: Record<PaymentStatus, Tone> = { recorded: "success", voided: "muted" };
+
+// ── Accounts & HR ────────────────────────────────────────────────────────
+
+export const EMPLOYMENT_STATUS_TONES: Record<EmploymentStatus, Tone> = {
+  active: "success",
+  probation: "info",
+  on_notice: "warning",
+  resigned: "muted",
+  terminated: "danger",
+};
+
+export const ATTENDANCE_STATUS_TONES: Record<AttendanceStatus, Tone> = {
+  present: "success",
+  absent: "danger",
+  half_day: "warning",
+  leave: "violet",
+  holiday: "info",
+  weekly_off: "muted",
+};
+
+export const LEAVE_STATUS_TONES: Record<LeaveStatus, Tone> = {
+  pending: "warning",
+  approved: "success",
+  rejected: "danger",
+  cancelled: "muted",
+};
+
+export const PAYSLIP_STATUS_TONES: Record<PayslipStatus, Tone> = { draft: "neutral", approved: "primary", cancelled: "muted" };
+
+export const SALARY_PAYMENT_STATUS_TONES: Record<SalaryPaymentStatus, Tone> = {
+  pending: "warning",
+  partially_paid: "info",
+  paid: "success",
+};
+
+export const ADVANCE_STATUS_TONES: Record<AdvanceStatus, Tone> = {
+  requested: "warning",
+  approved: "info",
+  rejected: "danger",
+  disbursed: "primary",
+  settled: "success",
+  cancelled: "muted",
+};
+
+export const INCOME_STATUS_TONES: Record<IncomeStatus, Tone> = { received: "success", pending: "warning", cancelled: "muted" };
+
+export const EXPENSE_STATUS_TONES: Record<ExpenseStatus, Tone> = {
+  pending_approval: "warning",
+  approved: "info",
+  rejected: "danger",
+  paid: "success",
+  cancelled: "muted",
+};
+
+export const FUNDING_STATUS_TONES: Record<FundingStatus, Tone> = { active: "primary", repaid: "success", cancelled: "muted" };
+
+export const LOAN_STATUS_TONES: Record<LoanStatus, Tone> = { active: "warning", closed: "success", cancelled: "muted" };
